@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虫草收藏交易记录</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐛 虫草收藏交易记录</h1>
+            <nav>
+                <button class="nav-btn active" data-tab="batches">批次管理</button>
+                <button class="nav-btn" data-tab="sales">出售记录</button>
+                <button class="nav-btn" data-tab="inventory">库存查看</button>
+                <button class="nav-btn" data-tab="profit">盈亏统计</button>
+                <button class="nav-btn" data-tab="trend">价格趋势</button>
+            </nav>
+        </header>
+
+        <main>
+            <section id="batches" class="tab-content active">
+                <div class="section-header">
+                    <h2>批次管理</h2>
+                    <button id="addBatchBtn" class="btn btn-primary">+ 新增批次</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="batchesTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>产地</th>
+                                <th>规格</th>
+                                <th>品质等级</th>
+                                <th>购入日期</th>
+                                <th>数量(克)</th>
+                                <th>购入单价(分/克)</th>
+                                <th>购入单价(元/克)</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sales" class="tab-content">
+                <div class="section-header">
+                    <h2>出售记录</h2>
+                    <button id="addSaleBtn" class="btn btn-primary">+ 新增出售</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="salesTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>批次</th>
+                                <th>出售日期</th>
+                                <th>出售克数</th>
+                                <th>出售单价(分/克)</th>
+                                <th>出售单价(元/克)</th>
+                                <th>销售额(元)</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="inventory" class="tab-content">
+                <div class="section-header">
+                    <h2>库存查看</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>批次ID</th>
+                                <th>产地</th>
+                                <th>规格</th>
+                                <th>品质等级</th>
+                                <th>总数量(克)</th>
+                                <th>已售(克)</th>
+                                <th>剩余(克)</th>
+                                <th>购入成本(元/克)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="profit" class="tab-content">
+                <div class="section-header">
+                    <h2>盈亏统计</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table id="profitTable">
+                        <thead>
+                            <tr>
+                                <th>批次ID</th>
+                                <th>产地</th>
+                                <th>规格</th>
+                                <th>品质等级</th>
+                                <th>已售(克)</th>
+                                <th>总成本(元)</th>
+                                <th>总收入(元)</th>
+                                <th>利润(元)</th>
+                                <th>利润率</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="trend" class="tab-content">
+                <div class="section-header">
+                    <h2>价格趋势 (最近10条购入记录)</h2>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="priceChart"></canvas>
+                </div>
+                <div id="trendLegend" class="trend-legend"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="batchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="batchModalTitle">新增批次</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="batchForm">
+                <input type="hidden" id="batchId">
+                <div class="form-row">
+                    <label>产地</label>
+                    <select id="batchOrigin" required>
+                        <option value="">请选择</option>
+                        <option value="青海">青海</option>
+                        <option value="西藏">西藏</option>
+                        <option value="四川">四川</option>
+                        <option value="云南">云南</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>规格</label>
+                    <select id="batchSpec" required>
+                        <option value="">请选择</option>
+                        <option value="1800条/克">1800条/克</option>
+                        <option value="2000条/克">2000条/克</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>品质等级</label>
+                    <select id="batchQuality" required>
+                        <option value="">请选择</option>
+                        <option value="特级">特级</option>
+                        <option value="一级">一级</option>
+                        <option value="二级">二级</option>
+                        <option value="统货">统货</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>购入日期</label>
+                    <input type="date" id="batchDate" required>
+                </div>
+                <div class="form-row">
+                    <label>数量(克)</label>
+                    <input type="number" id="batchQuantity" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-row">
+                    <label>购入单价(分/克)</label>
+                    <input type="number" id="batchPrice" min="1" required>
+                </div>
+                <div class="form-row price-hint">
+                    <span>约合: <strong id="batchPriceYuan">0</strong> 元/克</span>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="saleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="saleModalTitle">新增出售</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="saleForm">
+                <input type="hidden" id="saleId">
+                <div class="form-row">
+                    <label>批次</label>
+                    <select id="saleBatchId" required>
+                        <option value="">请选择批次</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>出售日期</label>
+                    <input type="date" id="saleDate" required>
+                </div>
+                <div class="form-row">
+                    <label>出售克数</label>
+                    <input type="number" id="saleQuantity" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-row">
+                    <label>出售单价(分/克)</label>
+                    <input type="number" id="salePrice" min="1" required>
+                </div>
+                <div class="form-row price-hint">
+                    <span>约合: <strong id="salePriceYuan">0</strong> 元/克 | 销售额: <strong id="saleAmount">0</strong> 元</span>
+                </div>
+                <div class="form-row inventory-hint">
+                    <span>当前批次库存: <strong id="batchRemaining">0</strong> 克</span>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
